@@ -15,3 +15,6 @@ export const logs=table('logs',{id:id(), task:t('task').notNull().references(()=
  end:t('end').notNull(),minutes:i('minutes').notNull(),block:t('block').notNull(),note:t('note').notNull()});
 export const reviews=table('reviews',{id:id(),plan:parent(),next:t('next').notNull().unique().references(()=>plans.id),
  improvement:t('improvement').notNull(),summary:t('summary').notNull(),saved:t('saved').notNull()});
+export const accounts=table('accounts',{id:id(),handle:t('handle').notNull().unique(),verifier:t('verifier').notNull(),diary:t('diary').notNull(),rev:i('rev').notNull(),created:t('created').notNull()});
+export const sessions=table('sessions',{digest:t('digest').primaryKey(),owner:t('owner').notNull().references(()=>accounts.id,{onDelete:'cascade'}),expires:i('expires').notNull()});
+export const limits=table('limits',{bucket:t('bucket').primaryKey(),count:i('count').notNull(),expires:i('expires').notNull()});
