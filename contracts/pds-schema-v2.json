@@ -1,0 +1,277 @@
+{
+  "schema": "pds-schema-v2",
+  "version": 2,
+  "timezone": "Asia/Seoul",
+  "timeUnit": "minute",
+  "dateFormat": "YYYY-MM-DD",
+  "timeFormat": "YYYY-MM-DDTHH:mm",
+  "storage": "Cloudflare D1 (SQLite)",
+  "tables": {
+    "completions": {
+      "columns": {
+        "task": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "finished": {
+          "type": "TEXT",
+          "nullable": false
+        }
+      },
+      "primaryKey": [
+        "task"
+      ],
+      "foreignKeys": {
+        "task": "tasks.id"
+      }
+    },
+    "logs": {
+      "columns": {
+        "id": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "task": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "start": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "end": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "minutes": {
+          "type": "INTEGER",
+          "nullable": false
+        },
+        "block": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "note": {
+          "type": "TEXT",
+          "nullable": false
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": {
+        "task": "tasks.id"
+      }
+    },
+    "plans": {
+      "columns": {
+        "id": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "title": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "start": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "end": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "priority": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "goal": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "minutes": {
+          "type": "INTEGER",
+          "nullable": false
+        },
+        "revision": {
+          "type": "INTEGER",
+          "nullable": false
+        },
+        "created": {
+          "type": "TEXT",
+          "nullable": false
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": {}
+    },
+    "reviews": {
+      "columns": {
+        "id": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "plan": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "next": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "improvement": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "summary": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "saved": {
+          "type": "TEXT",
+          "nullable": false
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": {
+        "next": "plans.id",
+        "plan": "plans.id"
+      },
+      "unique": [
+        "next"
+      ]
+    },
+    "tasks": {
+      "columns": {
+        "id": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "plan": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "title": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "due": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "priority": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "tag": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "minutes": {
+          "type": "INTEGER",
+          "nullable": false
+        },
+        "created": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "deleted": {
+          "type": "TEXT",
+          "nullable": true
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": {
+        "plan": "plans.id"
+      }
+    },
+    "versions": {
+      "columns": {
+        "id": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "plan": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "title": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "start": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "end": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "priority": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "goal": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "minutes": {
+          "type": "INTEGER",
+          "nullable": false
+        },
+        "revision": {
+          "type": "INTEGER",
+          "nullable": false
+        },
+        "saved": {
+          "type": "TEXT",
+          "nullable": false
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": {
+        "plan": "plans.id"
+      }
+    }
+  },
+  "exportFields": [
+    "schema",
+    "zone",
+    "unit",
+    "exported",
+    "plans",
+    "versions",
+    "tasks",
+    "completions",
+    "logs",
+    "reviews"
+  ],
+  "priority": [
+    "높음",
+    "보통",
+    "낮음"
+  ],
+  "rules": {
+    "scope": "plan id matches and deleted IS NULL, inclusive task.due range",
+    "planned": "count(tasks)",
+    "completed": "count(tasks with completions row)",
+    "overdue": "due < today in Asia/Seoul and no completion",
+    "blocked": "count distinct tasks having any nonblank logs.block",
+    "estimate": "sum(tasks.minutes)",
+    "actual": "sum(logs.minutes) for included tasks",
+    "difference": "actual - estimate",
+    "history": "copy plan into versions before revision increment",
+    "review": "reviews.next references target plan with improvement as initial goal",
+    "delete": "soft delete task, clear completion, keep logs outside metrics",
+    "completion": "task primary key, INSERT OR IGNORE, undo removes completion",
+    "execution": "end minus start, 1..10080 minutes, client UUID prevents duplicates"
+  }
+}
